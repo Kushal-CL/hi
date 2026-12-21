@@ -1,39 +1,31 @@
 pipeline {
     agent any
 
-    environment {
-       PYTHON = 'C:/Users/HP/AppData/Local/Python/bin/python.exe'
-    }
-
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Check Python') {
+        stage('Build') {
             steps {
-                bat '"%PYTHON%" --version'
+                echo 'Checking Python application'
+                bat 'python -m py_compile app.py'
             }
         }
 
-        stage('Build') {
-            steps {
-                echo 'Checking Python Application'
-                bat '"%PYTHON%" -m py_compile app.py'
-            }
-        }
         stage('Test') {
             steps {
-                echo 'Executing application test'
-                bat '"%PYTHON%" -m py_compile app.py'
-                echo 'Test completed successfully'
-    }
-}
+                echo 'Executing automated tests'
+                bat 'python -m unittest app'
+            }
+        }
+
         stage('Run Application') {
             steps {
-                bat '"%PYTHON%" app.py'
+                bat 'python app.py'
             }
         }
     }
@@ -42,6 +34,7 @@ pipeline {
         success {
             echo 'CI Pipeline completed successfully'
         }
+
         failure {
             echo 'CI Pipeline failed'
         }
